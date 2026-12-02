@@ -19,10 +19,12 @@ class FusionModel(nn.Module):
 
         # === Image encoder: CLIP ViT-B/32 ===
         self.clip = CLIPModel.from_pretrained("openai/clip-vit-base-patch32")
+        
         for param in self.clip.parameters():
-            param.requires_grad = False
-        self.clip.eval()
-        self.image_dim = self.clip.vision_model.config.hidden_size  # 768
+            param.requires_grad = False                               # Замораживает все веса CLIP
+        self.clip.eval()                                              # Переводит в режим инференса (Dropout off, BatchNorm использует running stats).
+        #  Внутри предобученной модели два энкодера: vision_model (ViT) и text_model (Transformer). Нам нужен только визуальный: обращаемся к нему self.clip.vision_model
+        self.image_dim = self.clip.vision_model.config.hidden_size    # 768
 
         # === Text encoder: RuBERTa-base ===
         self.bert = BertModel.from_pretrained("ai-forever/ruBert-base")
@@ -31,7 +33,7 @@ class FusionModel(nn.Module):
         self.bert.eval()
         self.text_dim = self.bert.config.hidden_size  # 768
 
-        # === Projections ===
+        # === Проекционные слои ===
         self.img_proj = nn.Linear(self.image_dim, d_model)
         self.text_proj = nn.Linear(self.text_dim, d_model)
 
@@ -76,14 +78,17 @@ class FusionModel(nn.Module):
         for attn, norm in zip(self.cross_attn_layers, self.cross_attn_norms):
             residual = h
             h = norm(h)
+            # соединяем уже готовые смысловые представления двух модальностей через механизм внимания
             attn_out, _ = attn(
-                query=h,
-                key=img_kv,
-                value=img_kv,
+                query=h,        # текстовое представление (Q)
+                key=img_kv,     # визуальное представление (K)
+                value=img_kv,   # визуальное представление (V)
             )
             h = residual + attn_out
 
         mask = attention_mask.unsqueeze(-1).float()
+        #  L токенов, но часть — padding (нули). Берём среднее только по реальным токенам ->
+        # Результат: один вектор 256d на объявление, в котором зашито и текстовое, и визуальное понимание.
         pooled = (h * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1)
 
         return self.head(pooled)
