@@ -1,0 +1,6 @@
+cd ~/projects/advanced_ML/LR_0_fusing
+# Создать venv
+python3 -m venv .venv
+
+# Активировать
+source .venv/bin/activate

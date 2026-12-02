@@ -1,0 +1,6 @@
+kagglehub
+pandas
+open_clip_torch
+sentence-transformers
+torch
+transformers
