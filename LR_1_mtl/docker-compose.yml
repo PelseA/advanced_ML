@@ -1,0 +1,20 @@
+services:
+  mtl:
+    build: .
+    container_name: lr1_mtl
+    ports:
+      - "8888:8888"
+    volumes:
+      - /mnt/storage/pelse/avito-demand-prediction:/mnt/storage/pelse/avito-demand-prediction:ro
+      - /mnt/storage/pelse/images:/mnt/storage/pelse/images:ro
+      - hf_cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  hf_cache:
