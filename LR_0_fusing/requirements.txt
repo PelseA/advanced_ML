@@ -1,6 +1,8 @@
-kagglehub
-pandas
-open_clip_torch
-sentence-transformers
-torch
-transformers
+pandas==3.1.1
+numpy==2.5.4
+scikit-learn==1.9.1
+Pillow==13.0.0
+matplotlib==3.11.2
+tqdm==4.70.1
+transformers==4.41.2
+kagglehub==1.0.3

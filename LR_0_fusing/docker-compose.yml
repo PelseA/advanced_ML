@@ -1,0 +1,24 @@
+services:
+  train:
+    build: .
+    container_name: lr0_fusing
+    volumes:
+      # Данные — монтируем из хоста в те же пути, что в dataset.py
+      - /mnt/storage/pelse/avito-demand-prediction:/mnt/storage/pelse/avito-demand-prediction:ro
+      - /mnt/storage/pelse/images:/mnt/storage/pelse/images:ro
+      # Результаты обучения → на хост
+      - ./output:/app/output
+      # Кэш HuggingFace (CLIP/BERT скачиваются один раз)
+      - hf_cache:/root/.cache/huggingface
+    # GPU (NVIDIA)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: python -m src.train --model fusion --epochs 4 --batch_size 64
+
+volumes:
+  hf_cache:

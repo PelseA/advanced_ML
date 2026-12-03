@@ -17,3 +17,5 @@ checkpoints/
 # Среда
 .env
 .ipynb_checkpoints/
+output/
+requirements.lock.txt
