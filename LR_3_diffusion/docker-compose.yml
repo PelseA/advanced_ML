@@ -1,0 +1,17 @@
+services:
+  lr3-diffusion:
+    build: .
+    container_name: lr3_diffusion_notebook
+    ports:
+      - "8890:8890"
+    volumes:
+      - .:/app
+      - /mnt/storage/pelse/fashion_mnist:/mnt/storage/pelse/fashion_mnist
+    shm_size: "4gb"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
