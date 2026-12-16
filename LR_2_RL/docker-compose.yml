@@ -1,0 +1,18 @@
+services:
+  lr2-rl:
+    build: .
+    container_name: lr2_rl_notebook
+    ports:
+      - "8889:8889"
+    volumes:
+      - .:/app
+      - /mnt/storage/pelse/voxlingua107_dev:/mnt/storage/pelse/voxlingua107_dev
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    shm_size: "4gb"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

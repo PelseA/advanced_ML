@@ -1,0 +1,17 @@
+transformers==4.46.3
+tokenizers==0.20.3
+huggingface-hub==0.36.2
+safetensors==0.8.0
+omegaconf==2.4.0
+sentencepiece==0.2.3
+soundfile==0.14.0
+librosa==1.0.1
+soxr==1.2.0
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+scipy==1.18.1
+matplotlib==3.11.2
+tqdm==4.70.2
+ipykernel==7.4.0
+jupyterlab==4.7.0
