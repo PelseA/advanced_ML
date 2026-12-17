@@ -97,10 +97,10 @@ class ConditionalVAE(nn.Module):
         return self.dec_conv(h)
 
     def forward(self, x: torch.Tensor, y: torch.Tensor):
-        mu, logvar = self.encode(x, y)
-        std = torch.exp(0.5 * logvar)
-        z = mu + std * torch.randn_like(std)
-        recon = self.decode(z, y)
+        mu, logvar = self.encode(x, y)         # получаем параметры распределения для входного батча
+        std = torch.exp(0.5 * logvar)          # вычисляем стандартное отклонение
+        z = mu + std * torch.randn_like(std)   # сэмплируем случайную точку z
+        recon = self.decode(z, y)              # декодируем z обратно в картинку и возвращаем её вместе с mu и logvar
         return recon, mu, logvar
 
     @torch.no_grad()
